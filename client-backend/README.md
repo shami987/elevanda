@@ -292,14 +292,17 @@ client-backend/
 
 After running the seed script:
 
+**Admin Account:**
+- Email: `admin@school.com`
+- Password: `Admin@123`
+- Device ID: `admin-test-device`
+- Status: ✅ Pre-verified for testing
+
 **Parent Account:**
 - Email: `parent@test.com`
 - Password: `Parent@123`
-- Note: Device must be verified by admin before login
-
-**Admin Account (for verification):**
-- Email: `admin@school.com`
-- Password: `Admin@123`
+- Device ID: `parent-test-device`
+- Status: ✅ Pre-verified for testing
 
 ## Device Verification Flow
 
@@ -308,6 +311,51 @@ After running the seed script:
 3. Admin verifies the device (via Admin backend)
 4. Device status changes to `VERIFIED`
 5. Parent can now login with that device
+
+## Testing with Postman
+
+### Login Admin
+```json
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@school.com",
+  "password": "Admin@123",
+  "deviceId": "admin-test-device"
+}
+```
+
+### Login Parent
+```json
+POST http://localhost:3001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "parent@test.com",
+  "password": "Parent@123",
+  "deviceId": "parent-test-device"
+}
+```
+
+### Get Students (use parent token)
+```json
+GET http://localhost:3001/api/students
+Authorization: Bearer <parent-jwt-token>
+```
+
+### Deposit Fee (use parent token)
+```json
+POST http://localhost:3001/api/fees/deposit
+Authorization: Bearer <parent-jwt-token>
+Content-Type: application/json
+
+{
+  "studentId": "<student-uuid-from-get-students>",
+  "amount": 10000,
+  "description": "Term fees"
+}
+```
 
 ## Error Handling
 
@@ -345,6 +393,26 @@ npm run prisma:migrate
 npm run prisma:migrate reset
 ```
 
+## Troubleshooting
+
+### Port Already in Use
+If you get `EADDRINUSE` error:
+```bash
+# Find process using port 3001
+netstat -ano | findstr :3001
+
+# Kill the process (replace PID with actual number)
+taskkill /PID <PID> /F
+
+# Or change port in .env
+PORT=3002
+```
+
+### Device Not Registered Error
+Make sure you're using the correct deviceId:
+- Admin: `admin-test-device`
+- Parent: `parent-test-device`
+
 ## Notes
 
 - Parent accounts can have multiple students (children)
@@ -353,6 +421,7 @@ npm run prisma:migrate reset
 - One user can have multiple verified devices
 - JWT tokens expire after 24 hours
 - Sessions should be cleared on browser close (client-side implementation)
+- Device IDs are generated on the frontend and stored in localStorage
 
 ## License
 

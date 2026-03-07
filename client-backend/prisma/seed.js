@@ -29,6 +29,19 @@ async function main() {
   });
   console.log('Admin user created:', admin.email);
 
+  // Create verified device for admin
+  await prisma.device.create({
+    data: {
+      userId: admin.id,
+      deviceId: 'admin-test-device',
+      deviceName: 'Postman Testing',
+      status: 'VERIFIED',
+      verifiedAt: new Date(),
+      verifiedBy: admin.id,
+    },
+  });
+  console.log('Admin device created and verified');
+
   // Create a sample parent
   const parentPassword = await hashPassword('Parent@123');
   const parent = await prisma.user.upsert({
@@ -49,6 +62,19 @@ async function main() {
     },
   });
   console.log('Sample parent created:', parent.email);
+
+  // Create verified device for parent
+  await prisma.device.create({
+    data: {
+      userId: parent.id,
+      deviceId: 'parent-test-device',
+      deviceName: 'Postman Testing',
+      status: 'VERIFIED',
+      verifiedAt: new Date(),
+      verifiedBy: admin.id,
+    },
+  });
+  console.log('Parent device created and verified');
 
   // Get parent profile
   const parentProfile = await prisma.parentProfile.findUnique({
@@ -160,8 +186,8 @@ async function main() {
 
   console.log('Database seed completed successfully!');
   console.log('\nTest Credentials:');
-  console.log('Admin: admin@school.com / Admin@123');
-  console.log('Parent: parent@test.com / Parent@123');
+  console.log('Admin: admin@school.com / Admin@123 / deviceId: admin-test-device');
+  console.log('Parent: parent@test.com / Parent@123 / deviceId: parent-test-device');
 }
 
 main()
